@@ -6,7 +6,7 @@
 |---|---|
 | [Install guide](install-guide.md) | Def Jam Recompiled, step by step: download, first run, Add to Steam, updates, repair and uninstall |
 | [Build and play](build-and-play.md) | Windows: the installer, or a manual source build from your own dump; launch and saves |
-| [Setup installers](setup-installer.md) | The older `DefJamSetup` tools on Windows, macOS and Linux/Steam Deck: folders, shortcuts, silent mode, repair and removal |
+| [Setup installers](setup-installer.md) | The older `DefJamSetup` tools on Windows and Linux/Steam Deck; the unified app on macOS |
 | [Build on macOS and Linux](build-macos-linux.md) | The same pipeline off Windows, and what works there |
 | [Launcher and overlay](launcher-and-overlay.md) | The start-up window and the in-game settings screen (F1) |
 | [Controllers, keyboard and mouse](10-input.md) | Gamepads, the keyboard player, default keys, remapping and rumble |
@@ -40,9 +40,9 @@
 
 ## Work tracking and technical evidence
 
-Open bugs and requests live in [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues).
-[Milestones](https://github.com/vyanhursky/DefJamFFNY-recomp/milestones) and
-[open PRs](https://github.com/vyanhursky/DefJamFFNY-recomp/pulls) describe release scope;
+Open bugs and requests live in [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues).
+[Milestones](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/milestones) and
+[open PRs](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/pulls) describe release scope;
 feature requests are not promises. We do not maintain a separate roadmap/backlog file.
 
 | Reference | Purpose |
@@ -52,7 +52,7 @@ feature requests are not promises. We do not maintain a separate roadmap/backlog
 | [PROGRESS.md](../PROGRESS.md) | Compact current handoff and a standalone historical decision export |
 | [v0.13 reproduction](regression-v0.13.0.md) | Exact release-specific commands and qualified results; not a pending RC |
 
-Release notes: [GitHub releases](https://github.com/vyanhursky/DefJamFFNY-recomp/releases)
+Release notes: [GitHub releases](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases)
 and the [versioned notes](releases).
 
 Historical decisions and research evidence are dated records. Their commands

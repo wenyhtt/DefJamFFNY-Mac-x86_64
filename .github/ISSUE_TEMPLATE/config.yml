@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: Build and play guide
-    url: https://github.com/vyanhursky/DefJamFFNY-recomp/blob/main/docs/build-and-play.md
+    url: https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/blob/main/docs/build-and-play.md
     about: Installation and build steps, and the supported game version.
   - name: Search existing issues
-    url: https://github.com/vyanhursky/DefJamFFNY-recomp/issues
+    url: https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues
     about: Search bug reports and follow-up investigations before opening a duplicate.
   - name: Toolkit problems
     url: https://github.com/sp00nznet/xboxrecomp/issues

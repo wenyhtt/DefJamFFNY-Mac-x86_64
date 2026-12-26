@@ -3,13 +3,13 @@
 (function () {
   'use strict';
 
-  var REPO = 'vyanhursky/DefJamFFNY-recomp';
+  var REPO = 'wenyhtt/DefJamFFNY-Mac-x86_64';
   var API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=10';
   var NEWS_COUNT = 4;
 
   var PLATFORMS = {
     windows: { label: 'Download for Windows', sub: 'x64', asset: 'windows-x64.exe' },
-    mac: { label: 'Download for macOS', sub: 'Apple Silicon', asset: 'macos-arm64.zip' },
+    mac: { label: 'Download for macOS', sub: 'Apple Silicon & Intel', asset: 'macos-arm64.zip' },
     linux: { label: 'Download for Linux', sub: 'x86-64 & Steam Deck', asset: 'linux-x86_64.AppImage' }
   };
 
@@ -19,6 +19,7 @@
   var SETUP_FOR = {
     'windows-x64.exe': 'windows-x64.exe',
     'macos-arm64.zip': 'macos-arm64.dmg',
+    'macos-x86_64.zip': 'macos-x86_64.dmg',
     'linux-x86_64.AppImage': 'linux-x64.tar.gz'
   };
 
@@ -26,6 +27,16 @@
   var LEGACY_APP = { 'linux-x86_64.AppImage': 'x86_64.AppImage' };
 
   // Best guess at the visitor's desktop OS; null on phones, tablets and anything unknown.
+  // macOS Intel detection when the browser exposes it (Chromium's User-Agent Client Hints);
+  // otherwise the Apple Silicon build is offered, as before.
+  function detectMacArchitecture() {
+    var data = navigator.userAgentData;
+    if (!data || typeof data.getHighEntropyValues !== 'function') return Promise.resolve('arm64');
+    return data.getHighEntropyValues(['architecture']).then(function (values) {
+      return values && values.architecture === 'x86' ? 'x86_64' : 'arm64';
+    }).catch(function () { return 'arm64'; });
+  }
+
   function detectOS() {
     var ua = navigator.userAgent || '';
     var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
@@ -119,7 +130,8 @@
         var asset = pickAsset(latest, a.getAttribute('data-asset'));
         if (!asset) return;
         a.href = asset.browser_download_url;
-        a.textContent = 'Download ' + extension(asset); // names the file it gets, should that be a setup
+        var prefix = a.getAttribute('data-label');
+        a.textContent = 'Download ' + (prefix ? prefix + ' ' : '') + extension(asset); // names the file it gets, should that be a setup
       });
     }
     if (!os) return;
@@ -194,11 +206,20 @@
   }
 
   var os = detectOS();
-  applyDownloads(os, null);
   initSliders();
+  var target = os === 'mac' ? detectMacArchitecture().then(function (arch) {
+    if (arch === 'x86_64') {
+      PLATFORMS.mac = { label: 'Download for macOS', sub: 'Intel x86-64', asset: 'macos-x86_64.zip' };
+    } else {
+      PLATFORMS.mac = { label: 'Download for macOS', sub: 'Apple Silicon', asset: 'macos-arm64.zip' };
+    }
+  }) : Promise.resolve();
 
-  loadReleases().then(function (releases) {
-    if (!releases.length) return;
+  target.then(function () {
+    applyDownloads(os, null);
+    return loadReleases();
+  }).then(function (releases) {
+    if (!releases || !releases.length) return;
     renderReleaseLine(releases[0]);
     applyDownloads(os, releases[0]);
     renderNews(releases);

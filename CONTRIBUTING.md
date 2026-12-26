@@ -11,7 +11,7 @@ pasted into Markdown. Refer to game code by address and describe its behavior.
 
 ## Reporting a problem
 
-Search [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues) and read
+Search [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues) and read
 [troubleshooting](docs/troubleshooting.md) first, then open
 a new issue with the form that fits:
 

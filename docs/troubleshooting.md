@@ -1,8 +1,8 @@
 # Troubleshooting
 
-Start with the [latest release](https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest),
+Start with the [latest release](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest),
 the [setup guide](setup-installer.md) and the guide for the affected feature.
-Search [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues)
+Search [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues)
 before reporting a problem. Bugs and planned work are tracked there; release-specific
 test failures and omissions stay in the [versioned release notes](releases).
 
@@ -81,7 +81,7 @@ The performance report action is available from the in-game settings with a
 keyboard or controller.
 
 Choose **Open report folder** in Help. Review the JSON file and attach it to
-the [relevant issue](https://github.com/vyanhursky/DefJamFFNY-recomp/issues).
+the [relevant issue](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues).
 
 | File | When to share it |
 | --- | --- |

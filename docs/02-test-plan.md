@@ -3,7 +3,7 @@
 The [harness guide](09-testing-harness.md) describes runnable checks and what each
 proves. [Releasing](releasing.md) owns the release-train process; the
 [release playbook](agent/release.md) is its action checklist. Remaining coverage
-work belongs in [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues).
+work belongs in [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues).
 
 ## Evidence layers
 

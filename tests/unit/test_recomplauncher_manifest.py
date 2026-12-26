@@ -67,7 +67,7 @@ def keys_of(setting):
 def test_the_file_is_a_format_1_manifest_for_this_repo():
     m = manifest()
     assert m['format'] == 1
-    assert m['repo'] == 'vyanhursky/DefJamFFNY-recomp'
+    assert m['repo'] == 'wenyhtt/DefJamFFNY-Mac-x86_64'
     assert m['config'][0]['format'] == 'ini'
 
 

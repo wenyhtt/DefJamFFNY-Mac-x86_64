@@ -155,11 +155,12 @@ last release plus docs), with the same gate.
 GitHub supplies the source ZIP/tar archives. They do not include submodules;
 the supported command-line setup is a recursive clone at the tag. From v1.1.0, only
 the app packages (`DefJamRecompiled-<version>-macos-arm64.zip`,
-`DefJamRecompiled-<version>-windows-x64.exe` and `DefJamRecompiled-<version>-linux-x86_64.AppImage`,
-D215), each with its `.sha256` and `.provenance.json`, are attached: exactly nine release assets.
+`DefJamRecompiled-<version>-macos-x86_64.zip`, `DefJamRecompiled-<version>-windows-x64.exe`
+and `DefJamRecompiled-<version>-linux-x86_64.AppImage`, D215), each with its `.sha256` and
+`.provenance.json`, are attached: exactly twelve release assets in this fork (nine upstream).
 Legacy setup tools are still built, inventoried and tested in CI; `check-setup-assets.py --app`
 emits only the app package, checksum and provenance, rejecting extra files in its output directory.
-The release workflow uploads an explicit list of the nine app assets, so leftover setup files cannot
+The release workflow uploads an explicit list of the twelve app assets, so leftover setup files cannot
 be published. Standalone setup packaging without `--app` is for local use only.
 The app carries the same payload (in the bundle's Resources on macOS, built
 into the program on Windows, in the AppImage's image on Linux) and updates itself from these assets. `check-setup-assets.py`

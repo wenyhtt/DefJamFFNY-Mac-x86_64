@@ -28,7 +28,7 @@ never `[launcher] skip`: the game's own launcher still shows on every start, whe
 
 | Left out | Why |
 |---|---|
-| Easy Setup, a setup step, `start` | Setup changes wait for [#189](https://github.com/vyanhursky/DefJamFFNY-recomp/issues/189). |
+| Easy Setup, a setup step, `start` | Setup changes wait for [#189](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues/189). |
 | Cloud saves and save backups | The save folder holds large partition images; saves do not move between operating systems through the launcher yet. |
 | The launcher's Mods tab | It installs only `.nrm`, `.rtz` and native libraries, not folder packs. Mods stay in the game's launcher and on Thunderstore. |
 | ReShade looks | Marked not allowed: they would be added beside the launcher's copy of the program, not the installed game. |

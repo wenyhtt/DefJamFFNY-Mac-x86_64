@@ -2,7 +2,7 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "Def Jam FFNY Recomp",
-  "repo": "vyanhursky/DefJamFFNY-recomp",
+  "repo": "wenyhtt/DefJamFFNY-Mac-x86_64",
   "system": {
     "windows": {
       "graphics": {

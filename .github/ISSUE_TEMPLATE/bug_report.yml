@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [existing issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues) first.
+        Check the [existing issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues) first.
         **Never attach game data:** no disc images, game files, translated game code, saves, memory dumps or audio recordings.
   - type: input
     id: version
@@ -21,7 +21,7 @@ body:
       label: How was the game built?
       options:
         - Windows setup installer
-        - macOS setup installer
+        - macOS app/install
         - Linux / Steam Deck setup installer
         - Windows source build
         - macOS source build

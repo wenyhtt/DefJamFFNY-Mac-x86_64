@@ -1,7 +1,7 @@
 # Build on macOS and Linux
 
-On an Apple Silicon Mac or on x86-64 Linux, including the Steam Deck, you do not need
-this page: the [macOS setup](setup-installer.md#macos-setup-apple-silicon) and the
+On an Apple Silicon or Intel Mac or on x86-64 Linux, including the Steam Deck, you do not need
+this page: the [macOS app](setup-installer.md#macos-app-apple-silicon-and-intel) and the
 [Linux setup](setup-installer.md#linux-setup) build and install the game from your own
 dump. Follow this guide to build from source yourself.
 
@@ -11,7 +11,7 @@ same pipeline off Windows, since v0.5.0.
 | Host | State |
 |---|---|
 | macOS on Apple Silicon (arm64) | Playable. Built, regression-tested and play-tested on macOS 26 with a DualSense. |
-| macOS on Intel | Not tried. |
+| macOS on Intel (x86_64) | Native x86_64 Vulkan/MoltenVK build and setup supported by this fork; bundled headless runtime reaches the main menu. |
 | Linux x86-64 | Native Vulkan build; Steam Deck is the Linux product acceptance target. See the versioned release notes for exact regression results and qualifications. |
 | Steam Deck | Native, through Vulkan on the Deck's GPU, with PipeWire sound and the Deck's own controls as a pad. SteamOS has no compiler: build in a container (below) and run the game on SteamOS itself. Proton not tried. |
 
@@ -32,8 +32,8 @@ copies cannot be used.
 ## Get the source
 
 ```bash
-git clone --recursive https://github.com/vyanhursky/DefJamFFNY-recomp.git
-cd DefJamFFNY-recomp
+git clone --recursive https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64.git
+cd DefJamFFNY-Mac-x86_64
 ```
 
 The toolkit is a submodule; without `--recursive`, run
@@ -41,10 +41,16 @@ The toolkit is a submodule; without `--recursive`, run
 
 ## Prerequisites
 
-macOS, with [Homebrew](https://brew.sh):
+macOS, with [Homebrew](https://brew.sh) (works for both Apple Silicon and Intel):
 
 ```bash
 brew install cmake ninja pkg-config sdl3 openssl@3 molten-vk vulkan-headers vulkan-loader shaderc
+```
+
+On an Intel Mac using [MacPorts](https://www.macports.org):
+
+```bash
+sudo port install cmake ninja pkgconfig sdl3 openssl3 molten-vk vulkan-headers vulkan-loader shaderc
 ```
 
 Xcode's command-line tools supply the compiler (`xcode-select --install`).
@@ -223,7 +229,7 @@ The redirection keeps a log of the session; the game prints a great deal, and
   single core, so game threads take turns instead. A thread that has just woken
   can wait a few milliseconds for its turn. `RECOMP_GUEST_CORES=all` turns the
   rule off for diagnosis; the game can then freeze, typically at a movie.
-- See also [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues), which apply to every host.
+- See also [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues), which apply to every host.
 
 ## If something goes wrong
 

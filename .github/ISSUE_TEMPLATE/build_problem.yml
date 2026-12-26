@@ -20,7 +20,7 @@ body:
       label: Which route?
       options:
         - Windows setup installer
-        - macOS setup installer
+        - macOS app/install
         - Linux / Steam Deck setup installer
         - Windows source build
         - macOS source build

@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search [existing requests](https://github.com/vyanhursky/DefJamFFNY-recomp/issues) and
-        [milestones](https://github.com/vyanhursky/DefJamFFNY-recomp/milestones) before opening a duplicate.
+        Search [existing requests](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues) and
+        [milestones](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/milestones) before opening a duplicate.
   - type: textarea
     id: want
     attributes:

@@ -152,12 +152,12 @@ The macOS, Windows and Linux apps are packaged and published. On Linux the windo
 
 ## Packaging
 
-**macOS.** `scripts/build-setup.sh` builds it with the setup, from the same payload: `defjam_app` is
+**macOS.** `scripts/build-app-macos.sh` builds it from the same payload: `defjam_app` is
 compiled with the payload's own CMake, Ninja, SDL3 and Dear ImGui source (nothing else on the build
 machine), `scripts/package-app.py` makes `Def Jam Recompiled.app` (the program, its Info.plist and
 icon, and the payload in `Contents/Resources/payload`, whose SDL3 the program loads through its
 rpath; signed ad hoc) and its ZIP, and `scripts/check-setup-assets.py --app` checks that archive
-file by file against the inspected payload before writing `DefJamRecompiled-<version>-macos-arm64.zip`,
+file by file against the inspected payload before writing `DefJamRecompiled-<version>-macos-<arch>.zip`,
 its `.sha256` and its `kind: app` provenance beside the setup's.
 
 **Windows.** `scripts/build-setup.ps1` builds the payload and `DefJamSetup.exe`, then the app with

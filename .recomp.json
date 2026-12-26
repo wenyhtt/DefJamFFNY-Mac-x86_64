@@ -12,8 +12,8 @@
     { "name": "vyanhursky", "link": "https://github.com/vyanhursky" }
   ],
   "links": [
-    { "label": "Releases", "url": "https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest" },
-    { "label": "Docs", "url": "https://github.com/vyanhursky/DefJamFFNY-recomp/blob/main/docs/README.md" }
+    { "label": "Releases", "url": "https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest" },
+    { "label": "Docs", "url": "https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/blob/main/docs/README.md" }
   ],
   "tags": ["fighting", "widescreen", "hd-textures", "steam-deck"]
 }

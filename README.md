@@ -2,8 +2,8 @@
 
 # Def Jam: Fight for NY — Recompiled
 
-[![CI](https://github.com/vyanhursky/DefJamFFNY-recomp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vyanhursky/DefJamFFNY-recomp/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/vyanhursky/DefJamFFNY-recomp)](https://github.com/vyanhursky/DefJamFFNY-recomp/releases)
+[![CI](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wenyhtt/DefJamFFNY-Mac-x86_64)](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/xNvBs23ZBw)
 
@@ -18,10 +18,10 @@ with higher rendering resolution, modern controller support, extensive mod suppo
 You need **your own supported USA Xbox dump**. The app checks your copy and builds
 the game on your computer. PS2 and GameCube copies cannot be used.
 
-**[Download Def Jam Recompiled for your platform](https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest)** ·
-[Website](https://vyanhursky.github.io/DefJamFFNY-recomp/) ·
+**[Download Def Jam Recompiled for your platform](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest)** ·
+[Website](https://wenyhtt.github.io/DefJamFFNY-Mac-x86_64/) ·
 [Install guide](docs/install-guide.md) · [Documentation](docs/README.md) ·
-[Report a problem](https://github.com/vyanhursky/DefJamFFNY-recomp/issues/new/choose) ·
+[Report a problem](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues/new/choose) ·
 [Join the Discord](https://discord.gg/xNvBs23ZBw)
 
 ## Gameplay
@@ -40,7 +40,7 @@ Main Menu
 
 https://github.com/user-attachments/assets/3122b1fa-02f6-4ed0-806b-ad396332bd61
 
-**[Drag the before-and-after sliders on the website](https://vyanhursky.github.io/DefJamFFNY-recomp/#screens)**
+**[Drag the before-and-after sliders on the website](https://wenyhtt.github.io/DefJamFFNY-Mac-x86_64/#screens)**
 
 ## One app for everything
 
@@ -52,8 +52,8 @@ the game on your computer. See [the app and overlay guide](docs/launcher-and-ove
 
 ## Features
 
-- **Native on three platforms.** Windows x64 uses Direct3D 11; Apple Silicon
-  Macs and x86-64 Linux use Vulkan. Steam Deck runs the Linux version natively.
+- **Native on three platforms.** Windows x64 uses Direct3D 11; macOS on Apple Silicon
+  and Intel, and x86-64 Linux use Vulkan. Steam Deck runs the Linux version natively.
 - **60 fps, up to 4× resolution.** The port targets 60 frames per second, with 1×–4×
   internal resolution in a resizable window or borderless full screen. We're optimizing for
   low-powered hardware: Steam Deck hits a steady 60 fps in all game modes at 2× render resolution
@@ -94,7 +94,7 @@ the game on your computer. See [the app and overlay guide](docs/launcher-and-ove
 1. Have your own USA Xbox disc image or extracted dump matching the
    [supported dump manifest](config/dump-manifest.json).
 2. Download **Def Jam Recompiled** for your platform from the
-   [latest release](https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest).
+   [latest release](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest).
 3. Open it, choose your copy and the Modern or Original experience, and optionally add Upscaled
    Original Textures. The app then verifies your copy, recompiles and builds the game.
 4. Select **Play**.
@@ -103,6 +103,7 @@ the game on your computer. See [the app and overlay guide](docs/launcher-and-ove
 |---|---|---|
 | Windows x64 | `DefJamRecompiled-<version>-windows-x64.exe` | [Windows](docs/install-guide.md#windows) |
 | macOS, Apple Silicon | `DefJamRecompiled-<version>-macos-arm64.zip` | [macOS](docs/install-guide.md#macos) |
+| macOS, Intel | `DefJamRecompiled-<version>-macos-x86_64.zip` | [macOS](docs/install-guide.md#macos) |
 | Linux x86-64 / Steam Deck | `DefJamRecompiled-<version>-linux-x86_64.AppImage` | [Linux and Steam Deck](docs/install-guide.md#linux-and-steam-deck) |
 
 Also available on [RecompLauncher](https://recomplauncher.com/game/defjamffny-recomp) and
@@ -193,20 +194,20 @@ easier to play and customize on modern computers.
 | Build and release automation | Improve automation and the gameplay test harness so shipping builds have reliable, repeatable validation. |
 | Deeper gameplay decompilation | Long-term stretch goal. |
 
-These are directions, not promised release dates. [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues),
-[milestones](https://github.com/vyanhursky/DefJamFFNY-recomp/milestones) and
-[open PRs](https://github.com/vyanhursky/DefJamFFNY-recomp/pulls) track concrete work.
+These are directions, not promised release dates. [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues),
+[milestones](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/milestones) and
+[open PRs](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/pulls) track concrete work.
 
 ## Compatibility and known limits
 
-The released build targets Windows x64, Apple Silicon macOS and x86-64 Linux.
+The released build targets Windows x64, macOS on Apple Silicon and Intel, and x86-64 Linux.
 Steam Deck has automated regression coverage and maintainer playtesting;
 Proton is untested. Performance varies with hardware, settings and scenes.
 Release-specific test qualifications are recorded with the release; open reports
 and follow-up work are tracked in GitHub Issues.
 
-Check both [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues) and the
-[latest release notes](https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest).
+Check both [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues) and the
+[latest release notes](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest).
 Some release-specific fixes and validation limits appear in the notes first.
 
 ## Community
@@ -221,12 +222,12 @@ we collaborate and talk it through. Join to:
 - talk about mods and texture packs.
 
 Discord is for conversation. Please still file bugs as
-[GitHub issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues/new/choose)
+[GitHub issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues/new/choose)
 so they are tracked, and never share game files or dumps there either.
 
 ## Help improve the port
 
-[Report a problem](https://github.com/vyanhursky/DefJamFFNY-recomp/issues/new/choose)
+[Report a problem](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues/new/choose)
 with your version, operating system, CPU/GPU, controller, reproduction steps and
 relevant log lines. Remove personal paths, and please don't attach F9 bug bundles, game
 files, saves or memory dumps. See [Contributing](CONTRIBUTING.md) for reporting guidance,

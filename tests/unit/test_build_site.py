@@ -37,7 +37,7 @@ def test_page_refers_only_to_published_media():
 
 def test_page_links_to_docs_that_exist():
     text = (ROOT / 'site/index.html').read_text(encoding='utf-8')
-    linked = set(re.findall(r'DefJamFFNY-recomp/blob/main/([^"#]+)', text))
+    linked = set(re.findall(r'DefJamFFNY-Mac-x86_64/blob/main/([^"#]+)', text))
     assert linked, 'expected the page to link to the docs'
     assert not [path for path in linked if not (ROOT / path).exists()]
 

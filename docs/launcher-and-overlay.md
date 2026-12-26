@@ -88,10 +88,11 @@ wrapper's play-log location; a developer checkout uses `logs`. Help shows the re
 has Copy path, useful in Steam Gaming Mode when a file manager cannot open.
 
 Update / Repair opens a dialog. Choose a locally available **Def Jam Setup** application, or use
-**Download Setup** to visit the stable release page. On macOS select `Def Jam Setup.app`, on Windows the
-setup `.exe`, on Linux the extracted `DefJamSetup.sh`; first open/extract a dmg/archive. Its location is
-remembered in `launcher-setup-path.txt` in the data folder. `DEFJAM_SETUP_PATH` supplies it for one run.
-This is only a tool path; gameplay settings remain in `settings.ini`.
+**Download Setup** to visit the stable release page. On Windows select the setup `.exe`, on Linux the
+extracted `DefJamSetup.sh`; first open/extract its archive. Its location is remembered in
+`launcher-setup-path.txt` in the data folder. `DEFJAM_SETUP_PATH` supplies it for one run.
+On macOS, use the unified app's own install/update controls. This is only a tool path; gameplay
+settings remain in `settings.ini`.
 
 **Open Setup** destroys the launcher window, opens the setup wizard and exits the
 game process. Setup does not inherit the play lock. No installation starts automatically: choose the

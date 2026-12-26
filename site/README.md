@@ -1,7 +1,7 @@
 # Project site
 
 The GitHub Pages site for the port: plain HTML, CSS and JavaScript with no build
-step of its own. It is served at `https://vyanhursky.github.io/DefJamFFNY-recomp/`.
+step of its own. It is served at `https://wenyhtt.github.io/DefJamFFNY-Mac-x86_64/`.
 
 | File | Holds |
 |---|---|
@@ -101,7 +101,7 @@ release, reviewed, then pinned as described under **Images**.
 ## HD Fighters subpage
 
 `hd-fighters/index.html`, `fighters.css` and `fighters.js` publish at
-`https://vyanhursky.github.io/DefJamFFNY-recomp/hd-fighters/` through the same
+`https://wenyhtt.github.io/DefJamFFNY-Mac-x86_64/hd-fighters/` through the same
 build and Pages workflow. The home page links to it from Mods. It is static
 presentation only; no Workshop, game loader or catalogue behavior is involved.
 

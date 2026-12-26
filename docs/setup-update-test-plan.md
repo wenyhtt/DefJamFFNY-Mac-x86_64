@@ -7,7 +7,7 @@ background updater inside the game launcher. See [setup guide](setup-installer.m
 
 ## Product contract (D100, 2026-10-12)
 
-- Windows x64, Apple Silicon macOS and **Steam Deck/SteamOS only** for Linux acceptance.
+- Windows x64, Apple Silicon and Intel macOS, and **Steam Deck/SteamOS only** for Linux acceptance.
   Ubuntu hosted jobs validate portable code and packaging; they do not establish
   desktop Linux support or Deck acceptance.
 - Install, Repair and Clean Update are distinct. Clean Update builds in a fresh

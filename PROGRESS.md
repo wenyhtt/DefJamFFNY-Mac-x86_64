@@ -49,7 +49,7 @@ Stable toolkit pin: `05b7e6d`, fork branch `defjam/release-1.3.3`.
 
 | Area | State | Notes |
 |---|---|---|
-| Windows, Apple Silicon macOS, Linux/Steam Deck | ✅ released | Game-free Setup builds the supported dump locally; runtime/backend details are in the platform guides. |
+| Windows, macOS arm64, Linux/Steam Deck | ✅ released | Existing supported targets. Intel macOS x86_64 is implemented in the fork; local setup/app package and smoke checks pass, hosted CI remains pending. |
 | Toolkit | ✅ published pin | Stable `05b7e6d` is on `defjam/release-1.3.3`. |
 | Input, launcher/overlay, HD/mod management, updates, language, custom/restored songs | ✅ shipped | See current guides and versioned release notes; old draft-PR statuses have been retired. |
 | v0.13 acceptance | ⚠ qualified | Windows16/17; Mac16/21 then4/5; Deck memory/golden discrepancies. Preserve original failures and omissions in docs/releases/v0.13.0.md and its linked evidence. No all-green claim. |
@@ -717,6 +717,7 @@ Run-log citations from retired status/planning prose remain protected by
 | D545 | 2026-12-21 | Give player performance marks an overlay action (#384). | Player reporting and the developer recorder can run together, with F9 continuing to create developer bundles. |
 | D546 | 2026-12-21 | Record startup and frontend timing as distinct phases (#384). | The reported stalls include menus and startup before a fight. |
 | D547 | 2026-12-21 | Use an exclusive Windows SRW lock for NV2A interrupt state in toolkit `e9ae7ec`. | Both v1.3.3 and the packaged 1.3.4 candidate reproduced multi-second stalls. The guest movie clock and reads stopped together, and the kernel timer thread was sampled contending for the NV2A interrupt lock. The new primitive lets waiters park so a preempted owner can run. Keep the interrupt workload and guest clock, and requalify Windows because the same lock serializes interrupts during menus, gameplay and replays. |
+| D548 | 2026-12-26 | Remove the standalone macOS Setup wizard and DMG build; keep the unified app and its setup payload for both Mac architectures. | The unified app already installs, launches and updates the game. Building a duplicate wizard/DMG added an unused artifact and CI path. |
 
 ## 2. Historical environment inventory (2026-09-17)
 
@@ -814,8 +815,13 @@ Upstream PR submissions still need the owner's separate approval.
 
 - 2026-12-21 — D543–D546: merged #382 (`2170c3d`, 39 passing CI checks) and #384 (`3a4f081`, 40 passing CI checks) into `release/v1.3.4` on shared toolkit `05b7e6d`. Combined candidate qualification is in progress.
 - 2026-12-21 — D547: executable-verified Windows controls failed normal startup on both the packaged candidate (`run-20261221-135213.log.err`) and v1.3.3 runtime (`run-20261221-135444.log.err`). The blocking-lock probe passed the normal startup golden in 111 s with 84 one-second intro intervals and no full interval without a new frame (`regress-20261221-140621.txt`). The Windows concurrent interrupt fixture passed. Final-candidate regression and installer qualification follow on toolkit `e9ae7ec`.
+- 2026-12-26 — Fork Intel macOS x86_64: staged architecture-specific Python/wheels and native SDL3, shaderc and MoltenVK; built the app payload and all app components for x86_64. Removed the duplicate standalone wizard/DMG build and macOS wizard CI/tests; renamed the builder `scripts/build-app-macos.sh`. App-only development package inventory passed (5,488 files); focused tests 187 passed/7 skipped. Hosted CI remains pending.
 
 ## 7. Hand-off
+
+### Fork Intel macOS x86_64
+
+The app-only x86_64 development package and asset inventory pass via `scripts/build-app-macos.sh`; output is `build/app-macos-x86_64/`. The standalone wizard/DMG is no longer built or present in that output. Core implementation is committed locally as `8613ac3`; documentation/fork-link integration is in this commit. Run hosted CI on the fork to validate `macos-15-intel`. No push has been made.
 
 ### v1.3.4 candidate
 

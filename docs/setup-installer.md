@@ -7,8 +7,8 @@ packages. The legacy setup tools are still built and tested in CI, but are not a
 Use the app's **Use an existing installation** option to keep an older installation's data.
 
 Setup contains tools and source and compiles your own USA Xbox dump locally. It
-exists for Windows x64, macOS on Apple Silicon (see
-[macOS setup](#macos-setup-apple-silicon)) and x86-64 Linux including the Steam Deck
+exists for Windows x64, macOS on Apple Silicon or Intel (see
+[macOS app](#macos-app-apple-silicon-and-intel)) and x86-64 Linux including the Steam Deck
 (see [Linux setup](#linux-setup)). The Windows sections come first; all three share
 one engine.
 
@@ -215,62 +215,13 @@ The artwork is the game's own, rendered from its textures; it stays the property
 rights holders and the MIT licence does not cover it. The owner approved committing exactly
 the files in [`branding/`](../branding/README.md), which CI pins by checksum.
 
-## macOS setup (Apple Silicon)
+## macOS app (Apple Silicon and Intel)
 
-`DefJamSetup-<version>-macos-arm64.dmg` holds `Def Jam Setup.app`, a short
-"READ ME FIRST" and the third-party licenses. It needs an Apple Silicon Mac on macOS 11
-or newer, the **Xcode Command Line Tools** and about 12 GiB free plus the dump copy. It
-needs no internet connection and no Terminal, Homebrew, CMake or Python of your own.
-
-**First open.** The setup is not signed with an Apple Developer ID, so macOS blocks it
-the first time. Choose **Done** (not Move to Trash), then open System Settings →
-Privacy & Security, scroll to Security, and choose **Open Anyway** beside the message
-about Def Jam Setup, then confirm with your password or Touch ID. You do this once.
-Setup unpacks its SHA-256-checked payload without the download's quarantine (`ditto
---noqtn`, then `xattr -dr com.apple.quarantine`), so the bundled Python, CMake, Ninja and
-libraries, which are signed ad hoc, not notarized, need no prompt of their own (#59).
-
-**Command Line Tools.** Setup uses Apple's compiler, which cannot be redistributed.
-If it is missing, setup stops with exit 3 and a message linking to
-[Apple's installation instructions](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/);
-install them, then run setup again. Intel Macs stop the same way.
-
-The wizard has the same controls as the Windows one: your ISO/XISO or extracted dump,
-separate **Install location** and **Data location** (defaults under
-`~/Library/Application Support/DefJamRecompiled`), a desktop-shortcut choice,
-**Install / Repair**, **Open logs**, **Play** and **Cancel**. Rules for the folders,
-the dump copy, resuming after cancel and refusing a changed dump are the Windows ones.
-There is no "install build tools" checkbox (see Command Line Tools above). The
-**Apply HD texture upscale during install** option is the Windows one: unchecked by
-default, about 6.2 GB of generated textures plus 15 GiB of working headroom, no GPU needed
-([HD textures](hd-textures.md)).
-
-Setup writes **Def Jam Recompiled.app** into the install folder, a copy in
-`~/Applications` and, unless you clear the choice, an alias on the Desktop. Open any of
-them or select **Play**. The app is made on your Mac, never downloaded, takes the play
-lock (an update refuses to run while the game does), supplies the data folder and
-working directory and keeps the ten newest play logs in `~/Library/Logs/DefJamRecompiled`
-(`.log` and `.log.err`; attach the `.err` to a problem report after reviewing it for
-personal paths). Since v0.6.2 the game shows its launcher window before it starts (hold Shift
-while opening the app to see it when it is skipped; `open "Def Jam Recompiled.app" --args
---launcher` does too) and has the F1 overlay; settings are also in `settings.ini`
-([reference](settings-reference.md), [guide](launcher-and-overlay.md)).
-
-Setup logs are in `~/Library/Logs/DefJamSetup`; **Open logs** opens the current one.
-
-### Silent mode
-
-```bash
-"/Applications/Def Jam Setup.app/Contents/MacOS/DefJamSetup" --silent --dump "$HOME/Dumps/DefJam.iso" \
-  --install-dir "$HOME/Games/DefJamApp" --data-dir "$HOME/Games/DefJamData" --log "$HOME/DefJamSetup.log"
-```
-
-`--hd-textures` generates and enables the HD packs. `--no-shortcuts` creates neither the `~/Applications` copy nor the Desktop alias;
-`--no-desktop-shortcut` skips only the alias. `--silent --uninstall --install-dir PATH`
-removes the app, the versions and the shortcuts it made, and keeps the dump copy, saves,
-settings and logs. Exit codes: 0 success; 2 invalid input; 3 prerequisites missing (Command
-Line Tools, or an Intel Mac); 4 failed stage; 5 another setup or the game is running;
-6 cancelled.
+macOS releases provide the unified `DefJamRecompiled-<version>-macos-<arch>.zip`
+app for both arm64 and x86_64. Open **Def Jam Recompiled.app**; it can install from
+your own dump, launch an existing install, and manage updates. The app requires macOS
+11 or newer. See the [install guide](install-guide.md) for first-open and install
+steps. The old standalone `DefJamSetup.dmg` is no longer built or published.
 
 ### What the payload carries
 
@@ -278,25 +229,22 @@ Reviewed source, the pinned toolkit, Python 3.13 with `pyxbe`, `capstone`, Pillo
 NumPy, CMake and Ninja, and three libraries the game links: SDL3 and shaderc, built
 from pinned source, and MoltenVK, linked directly with no Vulkan loader. Everything is
 pinned by SHA-256 or git commit in `setup/dependencies-macos.json` (SDL3 by the
-toolkit's pin), arm64 only, and ad-hoc signed. The build looks nowhere else:
+toolkit's pin), built for the payload's architecture (`arm64` or `x86_64`) from
+universal or architecture-specific pins, and ad-hoc signed. The build looks nowhere else:
 `/opt/homebrew`, `/usr/local` and package-manager variables are ignored, so a Mac
 without Homebrew builds exactly what a Mac with it does.
 
-Build the setup with `scripts/build-setup.sh` (`--development` for a local prototype
-from a dirty checkout). CI builds it on a macOS arm64 runner, checks that the wizard
-opens and that a silent run with a missing dump exits 2, and a tagged release attaches
-exactly the dmg, its SHA-256 and provenance.
+Build the app with `scripts/build-app-macos.sh --arch <arm64|x86_64>` (`--development` for a local prototype
+from a dirty checkout). CI builds it on macOS arm64 and Intel runners, validates its bundled
+payload and architecture, and a tagged release attaches the app ZIP, its SHA-256 and provenance
+for each architecture.
 
 ### Validation
 
-Checked on arm64 macOS 26 with `/opt/homebrew` and `/usr/local` made unreadable: a full
-silent install from an XISO, the launcher starting the game with the receipt's data
-folder, a repair while the game runs (exit 5), shortcut creation and removal, and the
-installed build against the title, menu and fight checks. Not yet checked: a Mac with
-nothing installed, older macOS versions and Gatekeeper's first-open prompt on a
-downloaded copy. Checked since #59: a quarantined payload unpacks to files with no
-quarantine, and the bundled engine starts (`tests/unit/test_macos_payload.py` runs the
-same `ditto` and `xattr` calls on a quarantined archive).
+The arm64 and Intel game-free app packages have both been built locally; the Intel
+app's wizard/launcher/app binaries were checked as x86_64 and its payload inventory
+matched. The standalone DMG is not part of this app path. Intel hosted CI and a full
+install through the unified app remain to be checked.
 
 ## Linux setup
 
@@ -428,7 +376,7 @@ added a second).
 Rerunning setup can fetch the published stable releases (**Fetch GitHub releases**, on Linux too),
 and install, repair, clean-update, clean-rebuild or downgrade as described under
 [Update, repair and uninstall](#update-repair-and-uninstall). The [acceptance plan](setup-update-test-plan.md)
-covers Windows x64, Apple Silicon macOS and Steam Deck/SteamOS, and the
+covers Windows x64, Apple Silicon and Intel macOS, and Steam Deck/SteamOS, and the
 [results](setup-update-test-results.md) record what has been run. Releases from before the updater
 can be installed fresh but cannot update or repair an existing installation; the picker marks them
 **(update unavailable)** when an installation is selected. Clean updates preserve player data, and

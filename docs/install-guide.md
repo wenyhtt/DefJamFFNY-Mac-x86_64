@@ -17,7 +17,7 @@ files: it checks your own copy and builds the game on your computer.
 
 - **Your own USA Xbox copy** of Def Jam: Fight for NY, as a disc image (ISO/XISO) or an extracted folder,
   matching the [supported dump manifest](../config/dump-manifest.json). PS2 and GameCube copies can't be used.
-- **A supported computer:** Windows x64, a Mac with Apple Silicon, or x86-64 Linux, including the Steam Deck.
+- **A supported computer:** Windows x64, a Mac with Apple Silicon or Intel, or x86-64 Linux, including the Steam Deck.
 - **Free space:** about 12 GiB of working space, plus the size of your copy and 1 GiB. Upscaled Original
   Textures need up to 15 GiB more. The app shows the exact figure before it starts.
 - **Build tools:**
@@ -31,12 +31,13 @@ files: it checks your own copy and builds the game on your computer.
 ## 1. Download the app
 
 Get the file for your platform from the
-[latest release](https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest):
+[latest release](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest):
 
 | Platform | File |
 |---|---|
 | Windows x64 | `DefJamRecompiled-<version>-windows-x64.exe` |
 | macOS, Apple Silicon | `DefJamRecompiled-<version>-macos-arm64.zip` |
+| macOS, Intel | `DefJamRecompiled-<version>-macos-x86_64.zip` |
 | Linux x86-64 and Steam Deck | `DefJamRecompiled-<version>-linux-x86_64.AppImage` |
 
 Each file has a `.sha256` checksum and a `.provenance.json` record beside it, so you can check the download.
@@ -210,7 +211,7 @@ The expected SHA-256 of `default.xbe` from the supported USA Xbox release is
 Compare it with the executable inside your extracted game folder.
 
 See [troubleshooting](troubleshooting.md), then
-[report the problem](https://github.com/vyanhursky/DefJamFFNY-recomp/issues/new/choose) and include the setup log.
+[report the problem](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues/new/choose) and include the setup log.
 Please don't attach F9 bug bundles, game files or dumps.
 
 ## Other ways to install

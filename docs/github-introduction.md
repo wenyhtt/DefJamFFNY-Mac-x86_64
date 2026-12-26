@@ -33,8 +33,8 @@ put additional examples in feature guides.
 | Install, update and repair | [Setup installers](setup-installer.md) and platform build guides | Setup choice and link |
 | Setting names and defaults | [Settings reference](settings-reference.md) | Feature benefit and link |
 | Texture formats and load order | [HD textures](hd-textures.md) | Released capability and link |
-| User-visible limits | [GitHub Issues](https://github.com/vyanhursky/DefJamFFNY-recomp/issues) | Material limits and link |
-| Version changes and measurements | [Release notes](releases) and [GitHub releases](https://github.com/vyanhursky/DefJamFFNY-recomp/releases) | Latest-release link |
+| User-visible limits | [GitHub Issues](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/issues) | Material limits and link |
+| Version changes and measurements | [Release notes](releases) and [GitHub releases](https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases) | Latest-release link |
 | Future work | Linked issues/PRs and plans | Released, beta, proposed or stretch stage |
 | Capture provenance | [Media index](media/README.md) | Platform and texture context in captions |
 
