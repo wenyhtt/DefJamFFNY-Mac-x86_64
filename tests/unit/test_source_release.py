@@ -169,7 +169,7 @@ def test_release_uploads_only_app_assets_and_stops_if_one_is_missing(tmp_path, t
     folder = tmp_path / 'setup-assets'
     folder.mkdir()
     expected = []
-    for suffix in ('windows-x64.exe', 'macos-arm64.zip', 'linux-x86_64.AppImage'):
+    for suffix in ('windows-x64.exe', 'macos-arm64.zip', 'macos-x86_64.zip', 'linux-x86_64.AppImage'):
         name = 'DefJamRecompiled-1.1.0-' + suffix
         stem = name.rsplit('.', 1)[0]
         for asset in (name, stem + '.sha256', stem + '.provenance.json'):
@@ -190,6 +190,6 @@ def test_release_uploads_only_app_assets_and_stops_if_one_is_missing(tmp_path, t
     else:
         assert result.returncode == 0, result.stderr
         args = (tmp_path / 'published-args').read_text().splitlines()
-        assert args[-9:] == expected
+        assert args[-12:] == expected
         assert not any('DefJamSetup' in arg for arg in args)
         assert ('--prerelease' in args) == ('-beta.' in tag)

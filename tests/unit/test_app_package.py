@@ -113,6 +113,7 @@ def test_the_program_must_carry_no_lifted_code(tmp_path, source, ok):
 @pytest.mark.parametrize('platform,setup_check,app_check', [
     ('windows-x64', 'verify_embedded_payload', 'inspect_app_windows'),
     ('macos-arm64', 'verify_embedded_payload_macos', 'inspect_app'),
+    ('macos-x86_64', 'verify_embedded_payload_macos', 'inspect_app'),
     ('linux-x64', 'verify_embedded_payload_linux', 'inspect_app_linux'),
 ])
 def test_packaging_inspects_both_payloads_but_emits_only_app_assets(tmp_path, monkeypatch,

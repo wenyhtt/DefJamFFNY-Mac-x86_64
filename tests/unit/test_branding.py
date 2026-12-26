@@ -153,17 +153,19 @@ def test_each_platforms_payload_carries_only_the_branding_it_uses():
         'branding/fan/steam/logo.png', 'branding/fan/steam/portrait.png', 'branding/fan/steam/wide.png',
         'branding/steam/hero.png', 'branding/steam/icon.png']
     assert 'branding/icon/window/window-128-macos.rgba' in wanted('macos-arm64')
+    assert 'branding/icon/window/window-128-macos.rgba' in wanted('macos-x86_64')
     linux = wanted('linux-x64')
     for name in ('branding/icon/window/window-128.rgba', 'branding/icon/png/defjam-128.png',
                  'branding/icon/png/defjam-256.png', 'branding/steam/hero.png', 'branding/steam/icon.png',
                  'branding/fan/steam/portrait.png', 'branding/fan/steam/wide.png', 'branding/fan/steam/logo.png'):
         assert name in linux
     # ...the repository-only files are not, and a payload outside branding/ is unfiltered.
-    for platform in ('windows-x64', 'macos-arm64', 'linux-x64'):
+    for platform in ('windows-x64', 'macos-arm64', 'macos-x86_64', 'linux-x64'):
         assert not [n for n in wanted(platform) if '/masters/' in n or 'social-preview' in n or 'macos/' in n]
         assert package.payload_wants('setup/engine.py', platform)
     # The macOS payload was 7.6 MB heavier with all of branding/ and hdiutil ran out of room.
     assert sum((ROOT / n).stat().st_size for n in wanted('macos-arm64')) < 200_000
+    assert sum((ROOT / n).stat().st_size for n in wanted('macos-x86_64')) < 200_000
     # The Steam artwork is about 2.7 MB of the Windows payload's 59 MB; the rest of branding/ stays out.
     assert sum((ROOT / n).stat().st_size for n in wanted('windows-x64') if '/steam/' not in n) < 300_000
     assert sum((ROOT / n).stat().st_size for n in wanted('windows-x64')) < 3_000_000

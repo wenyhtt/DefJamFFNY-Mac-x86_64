@@ -6,9 +6,9 @@ the archive scripts/package-app.py makes, checked file by file against the inspe
 Windows the program DefJamRecompiled.exe, whose built-in payload (resource 101) must be the
 inspected payload byte for byte; on Linux the AppImage scripts/package-appimage.py makes, whose image
 is read in Python (setup/releases.py read_appimage) and checked file by file against the inspected
-payload. Published as DefJamRecompiled-<version>-macos-arm64.zip, -windows-x64.exe or
--linux-x86_64.AppImage (-x86_64.AppImage up to 1.0.0) with its checksum and a kind: app provenance that setup/releases.py select_app
-verifies before the app replaces itself.
+payload. Published as DefJamRecompiled-<version>-macos-arm64.zip, -macos-x86_64.zip,
+-windows-x64.exe or -linux-x86_64.AppImage (-x86_64.AppImage up to 1.0.0) with its checksum
+and a kind: app provenance that setup/releases.py select_app verifies before the app replaces itself.
 
 With --app the legacy setup is still inspected against the payload on every platform, but is not
 written to --output-dir. Without --app, a standalone setup can still be packaged for local use."""
@@ -18,6 +18,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import sys
 import tempfile
@@ -90,7 +91,7 @@ def inspect_payload(archive):
                 if not name.startswith(('python/', 'engine/', 'tools/', 'deps/', 'licenses/')) \
                         and name not in {'launcher/launcher.sh', 'dependencies.json'}:
                     raise ValueError('Unexpected setup component: ' + name)
-            elif manifest['platform'] == 'macos-arm64':
+            elif manifest['platform'] in ('macos-arm64', 'macos-x86_64'):
                 if not name.startswith(('python/', 'engine/', 'tools/', 'deps/', 'licenses/')) \
                         and not name.startswith('launcher/Def Jam Recompiled.app/') and name != 'dependencies.json':
                     raise ValueError('Unexpected setup component: ' + name)
@@ -113,8 +114,8 @@ def inspect_payload(archive):
                 save_import_probe(folder,python)
                 fighter_import_probe(folder,python,env={'PATH':'/usr/bin:/bin'})
                 check_linux_toolchain(folder)
-        elif manifest['platform'] == 'macos-arm64':
-            if sys.platform == 'darwin':
+        elif manifest['platform'] in ('macos-arm64', 'macos-x86_64'):
+            if sys.platform == 'darwin' and manifest['platform'] == 'macos-' + platform.machine():
                 import subprocess
                 python = folder / 'python/bin/python3'
                 subprocess.run([python, '-B', '-c',
@@ -191,13 +192,13 @@ def platform_of(archive):
         return json.loads(package_zip.read('manifest.json'))['platform']
 
 
-INSTALLER_EXTENSION = {'windows-x64': '.exe', 'macos-arm64': '.dmg', 'linux-x64': '.tar.gz'}
+INSTALLER_EXTENSION = {'windows-x64': '.exe', 'macos-arm64': '.dmg', 'macos-x86_64': '.dmg', 'linux-x64': '.tar.gz'}
 # The files an app bundle may hold besides its payload (scripts/package-app.py).
 APP_FILES = {'Contents/Info.plist', 'Contents/MacOS/' + releases.APP_PROGRAM, 'Contents/Resources/defjam.icns',
              'Contents/_CodeSignature/CodeResources'}
 
 
-APP_PLATFORMS = ('macos-arm64', 'windows-x64', 'linux-x64')
+APP_PLATFORMS = ('macos-arm64', 'macos-x86_64', 'windows-x64', 'linux-x64')
 # What the Windows app may load: Windows' own libraries only (it is linked with the static C runtime
 # and a static SDL3), never a Visual C++ runtime, a game library or anything carried beside it.
 WINDOWS_SYSTEM_DLLS = {
@@ -364,6 +365,12 @@ def inspect_app(app_zip, archive, binary_checks=sys.platform == 'darwin'):
             symbols = subprocess.run(['/usr/bin/nm', '-U', program], check=True, capture_output=True, text=True).stdout
             if re.search(r' _sub_[0-9A-Fa-f]{8}\b', symbols):
                 raise ValueError('The app program contains lifted game code')
+            platform = json.loads(zipfile.ZipFile(archive).read('manifest.json')).get('platform', '')
+            if platform.startswith('macos-'):
+                arch = platform.split('-', 1)[1]
+                archs = subprocess.run(['/usr/bin/lipo', '-archs', program], check=True, capture_output=True, text=True).stdout.split()
+                if arch not in archs:
+                    raise ValueError('The app program is not built for ' + arch)
             loads = subprocess.run(['/usr/bin/otool', '-L', program], check=True, capture_output=True, text=True).stdout
             for line in loads.splitlines()[1:]:
                 library = line.split(' (')[0].strip()
@@ -442,7 +449,7 @@ def verify_embedded_payload_linux(tarball, archive):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--payload', type=Path, required=True)
-    parser.add_argument('--installer', type=Path, required=True)
+    parser.add_argument('--installer', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--app', type=Path, help='The app: macOS, the archive from scripts/package-app.py --zip; '
                                                  'Windows, DefJamRecompiled.exe built with its payload; Linux, '
@@ -451,8 +458,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     manifest = inspect_payload(args.payload)
     platform = manifest['platform']
-    {'macos-arm64': verify_embedded_payload_macos, 'linux-x64': verify_embedded_payload_linux}.get(
-        platform, verify_embedded_payload)(args.installer, args.payload)
+    if args.installer:
+        {'macos-arm64': verify_embedded_payload_macos, 'macos-x86_64': verify_embedded_payload_macos,
+         'linux-x64': verify_embedded_payload_linux}.get(
+            platform, verify_embedded_payload)(args.installer, args.payload)
+    elif not args.app:
+        raise ValueError('Provide --app or --installer')
     if manifest.get('development') and not args.development:
         raise ValueError('A development payload cannot be published')
     args.output_dir.mkdir(parents=True, exist_ok=True)

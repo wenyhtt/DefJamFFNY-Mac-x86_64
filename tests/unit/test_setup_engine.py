@@ -601,18 +601,20 @@ def test_macos_uninstall_removes_only_recorded_shortcuts_that_still_name_this_in
 
 
 @pytest.mark.skipif(engine.IS_WINDOWS or not engine.IS_MACOS, reason='macOS toolchain')
-def test_macos_setup_refuses_intel_and_missing_command_line_tools_with_the_documented_exit(tmp_path, monkeypatch):
+@pytest.mark.parametrize('arch', ('arm64', 'x86_64'))
+def test_macos_setup_accepts_apple_silicon_and_intel_and_reports_missing_command_line_tools(
+        tmp_path, monkeypatch, arch):
     setup = installer(tmp_path)
-    monkeypatch.setattr(engine.platform, 'machine', lambda: 'x86_64')
-    with pytest.raises(engine.SetupError, match='Apple Silicon') as intel:
-        setup.toolchain()
-    assert intel.value.code == 3
-    monkeypatch.setattr(engine.platform, 'machine', lambda: 'arm64')
+    monkeypatch.setattr(engine.platform, 'machine', lambda: arch)
     monkeypatch.setattr(engine.subprocess, 'run', lambda *a, **k: subprocess.CompletedProcess(a, 2, '', 'no tools'))
     with pytest.raises(engine.SetupError, match='Command Line Tools') as missing:
         setup.toolchain()
     assert missing.value.code == 3
     assert engine.APPLE_COMMAND_LINE_TOOLS_URL in str(missing.value)
+    monkeypatch.setattr(engine.platform, 'machine', lambda: 'ppc64')
+    with pytest.raises(engine.SetupError, match='Apple Silicon') as unsupported:
+        setup.toolchain()
+    assert unsupported.value.code == 3
 
 
 @pytest.mark.skipif(engine.IS_WINDOWS, reason='POSIX process groups')

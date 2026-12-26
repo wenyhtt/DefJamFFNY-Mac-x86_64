@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The three setup builds, the MSVC and POSIX runtimes and the native fixtures cannot be affected by a change
+  # The four setup builds, the MSVC and POSIX runtimes and the native fixtures cannot be affected by a change
   # that only touches Markdown, so those jobs wait for this one and skip. `hygiene` and `python-tools` always
   # run (they read some Markdown), and `CI result` below fails if anything that ran failed. When this job
   # cannot tell, it says "code" and everything runs (see scripts/ci-digest.py).
@@ -99,11 +99,21 @@ jobs:
           path: build/setup-assets/*
           if-no-files-found: error
 
-  macos-setup:
-    name: Game-free macOS setup
+  macos-app:
+    name: Game-free macOS app (${{ matrix.arch }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: macos-15
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+            cache: macos
+          - arch: x86_64
+            runner: macos-15-intel
+            cache: macos-x86_64
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
@@ -115,28 +125,19 @@ jobs:
       # SDL3 and shaderc are built from pinned source; keep them between runs.
       - uses: actions/cache@v4
         with:
-          path: build/setup-downloads/macos
-          key: macos-setup-${{ hashFiles('setup/dependencies-macos.json', 'scripts/macos_payload.py', '.gitmodules') }}-${{ hashFiles('tools/xboxrecomp/cmake/xbox_sdl3.cmake') }}
-      - name: Build and inventory the setup image (no dump)
-        run: ./scripts/build-setup.sh
+          path: build/setup-downloads/${{ matrix.cache }}
+          key: macos-${{ matrix.arch }}-setup-${{ hashFiles('setup/dependencies-macos.json', 'scripts/macos_payload.py', '.gitmodules') }}-${{ hashFiles('tools/xboxrecomp/cmake/xbox_sdl3.cmake') }}
+      - name: Build and inventory the app (no dump)
+        run: ./scripts/build-app-macos.sh --arch "${{ matrix.arch }}"
       - name: Native game-free install, update, downgrade, repair and rebuild
         run: |
-          python -c "import zipfile; zipfile.ZipFile('build/setup-macos/setup-payload.zip').extractall('build/native-update-payload')"
+          python -c "import zipfile; zipfile.ZipFile('build/app-macos-${{ matrix.arch }}/setup-payload.zip').extractall('build/native-update-payload')"
           python -c "from pathlib import Path; [p.chmod(p.stat().st_mode | 0o111) for p in Path('build/native-update-payload').rglob('*') if p.is_file() and (p.name in ('python3', 'cmake', 'ninja', 'DefJamLauncher') or p.name.startswith('python3.'))]"
           python scripts/test-setup-updates-macos.py --payload build/native-update-payload --work "$RUNNER_TEMP/setup-update-native"
-      - name: Wizard smoke and invalid input exit safely
-        run: |
-          app="build/setup-macos/image/Def Jam Setup.app/Contents/MacOS/DefJamSetup"
-          "$app" --ui-smoke
-          "$app" --ui-preparation-smoke
-          set +e
-          "$app" --silent --dump missing.iso --install-dir "$RUNNER_TEMP/defjam-test-app" --data-dir "$RUNNER_TEMP/defjam-test-data"
-          code=$?
-          if [ "$code" -ne 2 ]; then echo "Expected invalid-input exit 2, got $code"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: macos-updater-test-reports
+          name: macos-${{ matrix.arch }}-updater-test-reports
           path: |
             build/setup-unit-results.xml
             ${{ runner.temp }}/setup-update-native/*.json
@@ -145,8 +146,8 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-setup-assets
-          path: build/setup-macos/setup-assets/*
+          name: macos-${{ matrix.arch }}-app-assets
+          path: build/app-macos-${{ matrix.arch }}/setup-assets/*
           if-no-files-found: error
 
   linux-setup:
@@ -270,7 +271,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - os: ubuntu-latest
+          - os: macos-15
+          - os: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with: { submodules: recursive }

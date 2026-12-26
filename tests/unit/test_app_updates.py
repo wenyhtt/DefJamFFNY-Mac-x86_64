@@ -33,7 +33,7 @@ def asset(tag, name, data, idx):
                 browser_download_url=f'https://github.com/{releases.REPO}/releases/download/{tag}/{name}')
 
 
-def bundle_zip(extra=None, program=True):
+def bundle_zip(extra=None, program=True, platform=PLATFORM):
     out = io.BytesIO()
     with zipfile.ZipFile(out, 'w') as z:
         z.writestr(releases.APP_BUNDLE + '/Contents/Info.plist', '<plist/>')
@@ -41,25 +41,27 @@ def bundle_zip(extra=None, program=True):
             item = zipfile.ZipInfo(releases.APP_BUNDLE + '/Contents/MacOS/' + releases.APP_PROGRAM)
             item.external_attr = 0o100755 << 16
             z.writestr(item, 'synthetic program')
-        z.writestr(releases.APP_BUNDLE + '/Contents/Resources/payload/manifest.json', json.dumps(MANIFEST))
+        z.writestr(releases.APP_BUNDLE + '/Contents/Resources/payload/manifest.json',
+                   json.dumps(dict(MANIFEST, platform=platform)))
         for name in extra or ():
             z.writestr(name, 'extra')
     return out.getvalue()
 
 
-def release(v, archive=None, provenance=None, app=True, setup=True):
+def release(v, archive=None, provenance=None, app=True, setup=True, platform=PLATFORM):
     """A GitHub release row and the bytes behind each of its download URLs."""
     tag = 'v' + v
     files, assets = {}, []
     if setup:
-        stem = f'DefJamSetup-{v}-{PLATFORM}'
+        stem = f'DefJamSetup-{v}-{platform}'
         for i, ext in enumerate(('.dmg', '.sha256', '.provenance.json')):
             assets.append(asset(tag, stem + ext, b'setup', i))
     if app:
-        archive = bundle_zip() if archive is None else archive
+        archive = bundle_zip(platform=platform) if archive is None else archive
         digest = hashlib.sha256(archive).hexdigest()
-        stem = f'DefJamRecompiled-{v}-{PLATFORM}'
-        prov = dict(MANIFEST, version=v, kind='app', app_sha256=digest) if provenance is None else provenance
+        stem = f'DefJamRecompiled-{v}-{platform}'
+        prov = (dict(MANIFEST, platform=platform, version=v, kind='app', app_sha256=digest)
+                if provenance is None else provenance)
         for i, (name, data) in enumerate(((stem + '.zip', archive),
                                           (stem + '.sha256', f'{digest}  {stem}.zip\n'.encode()),
                                           (stem + '.provenance.json', json.dumps(prov).encode())), start=10):
@@ -92,13 +94,15 @@ def serve(monkeypatch, rows):
     monkeypatch.setattr(releases.urllib.request, 'build_opener', lambda *a: Opener())
 
 
-def test_catalog_finds_the_app_beside_setup_and_each_independently(tmp_path, monkeypatch):
-    serve(monkeypatch, [release('0.13.1'), release('0.13.0', app=False), release('0.12.9', setup=False)])
-    rows = {r['version']: r for r in releases.catalog(PLATFORM, tmp_path)}
+@pytest.mark.parametrize('platform', ('macos-arm64', 'macos-x86_64'))
+def test_catalog_finds_the_app_beside_setup_and_each_independently(tmp_path, monkeypatch, platform):
+    serve(monkeypatch, [release('0.13.1', platform=platform), release('0.13.0', app=False, platform=platform),
+                        release('0.12.9', setup=False, platform=platform)])
+    rows = {r['version']: r for r in releases.catalog(platform, tmp_path)}
     assert rows['0.13.1']['available'] and rows['0.13.1']['app_available']
     assert [a['name'] for a in rows['0.13.1']['app_assets']] == [
-        'DefJamRecompiled-0.13.1-macos-arm64.zip', 'DefJamRecompiled-0.13.1-macos-arm64.sha256',
-        'DefJamRecompiled-0.13.1-macos-arm64.provenance.json']
+        f'DefJamRecompiled-0.13.1-{platform}.zip', f'DefJamRecompiled-0.13.1-{platform}.sha256',
+        f'DefJamRecompiled-0.13.1-{platform}.provenance.json']
     assert rows['0.13.0']['available'] and not rows['0.13.0']['app_available'] and rows['0.13.0']['app_assets'] == []
     assert not rows['0.12.9']['available'] and rows['0.12.9']['app_available']
 
@@ -129,14 +133,15 @@ def test_newest_app_is_the_newest_newer_release_with_an_app(tmp_path, monkeypatc
     assert releases.newest_app(PLATFORM, tmp_path, '0.13.1') is None
 
 
-def test_select_app_verifies_and_returns_the_bundle(tmp_path, monkeypatch):
-    serve(monkeypatch, [release('0.13.1')])
+@pytest.mark.parametrize('platform', ('macos-arm64', 'macos-x86_64'))
+def test_select_app_verifies_and_returns_the_bundle(tmp_path, monkeypatch, platform):
+    serve(monkeypatch, [release('0.13.1', platform=platform)])
     seen = []
 
     def verify(payload):
         seen.append(payload)
         return json.loads((payload / 'manifest.json').read_text())
-    scratch, bundle = releases.select_app('v0.13.1', PLATFORM, tmp_path, verify, lambda: None, lambda text: None)
+    scratch, bundle = releases.select_app('v0.13.1', platform, tmp_path, verify, lambda: None, lambda text: None)
     assert bundle == scratch / releases.APP_BUNDLE and seen == [bundle / 'Contents/Resources/payload']
     program = bundle / 'Contents/MacOS' / releases.APP_PROGRAM
     assert program.read_text() == 'synthetic program'

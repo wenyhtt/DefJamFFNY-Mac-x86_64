@@ -26,15 +26,16 @@ import urllib.request
 import zipfile
 import zlib
 
-REPO = 'vyanhursky/DefJamFFNY-recomp'
+REPO = 'wenyhtt/DefJamFFNY-Mac-x86_64'
 API = 'https://api.github.com/repos/' + REPO + '/releases'
-EXTENSIONS = {'windows-x64': '.exe', 'macos-arm64': '.dmg', 'linux-x64': '.tar.gz'}
+EXTENSIONS = {'windows-x64': '.exe', 'macos-arm64': '.dmg', 'macos-x86_64': '.dmg', 'linux-x64': '.tar.gz'}
 CONTRACT = {'protocol': 1, 'data_schema': 1}
 # The app that sets up, launches and updates the game (src/app, D214/D215), with its checksum
 # and provenance beside it as for setup. On macOS a ZIP of the bundle, whose Resources hold
 # the setup payload; it updates itself from these (select_app).
 APP_ASSETS = {'windows-x64': 'DefJamRecompiled-{v}-windows-x64.exe',
               'macos-arm64': 'DefJamRecompiled-{v}-macos-arm64.zip',
+              'macos-x86_64': 'DefJamRecompiled-{v}-macos-x86_64.zip',
               'linux-x64': 'DefJamRecompiled-{v}-linux-x86_64.AppImage'}
 # The Linux app was published as DefJamRecompiled-<v>-x86_64.AppImage up to 1.0.0; still read for those releases.
 LEGACY_APP_ASSETS = {'linux-x64': 'DefJamRecompiled-{v}-x86_64.AppImage'}
@@ -610,7 +611,7 @@ def appimage_payload(data, destination):
 
 
 def unpack_setup(installer, platform, destination):
-    if platform == 'macos-arm64':
+    if platform in ('macos-arm64', 'macos-x86_64'):
         mount = Path(destination).parent / 'mounted'
         mount.mkdir()
         subprocess.run(['/usr/bin/hdiutil', 'attach', '-readonly', '-nobrowse', '-noautoopen', '-mountpoint', mount, installer], check=True, capture_output=True)
@@ -743,7 +744,7 @@ def select_app(tag, platform, cache, verify, cancelled, progress):
     bundle is a folder with the program and payload/. Linux: the AppImage, whose squashfs is read
     here (not mounted or run) and whose payload is unpacked into scratch only to be verified; the
     bundle is a folder holding just the AppImage (APP_PROGRAM_LINUX)."""
-    if platform not in ('macos-arm64', 'windows-x64', 'linux-x64'):
+    if platform not in ('macos-arm64', 'macos-x86_64', 'windows-x64', 'linux-x64'):
         raise ValueError('This platform\'s app cannot update itself yet; download it from the release page')
     cache = Path(cache)
     cache.mkdir(parents=True, exist_ok=True)

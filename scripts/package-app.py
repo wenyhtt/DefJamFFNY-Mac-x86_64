@@ -10,7 +10,7 @@ the SDL3 inside that payload (Contents/Resources/payload/deps/lib, through its r
 bundle needs nothing installed; any other library that is not the system's is refused. The bundle
 is signed ad hoc, as the setup's own apps are. --zip also writes the archive that
 scripts/check-setup-assets.py --app turns into the release asset, with its checksum and provenance
-(scripts/build-setup.sh does both).
+(scripts/build-app-macos.sh does both).
 """
 import argparse
 import json
@@ -69,6 +69,10 @@ def bundle(program, payload, out):
     if not (app / 'Contents/Resources/payload/deps/lib' / SDL).is_file():
         sys.exit('the setup payload has no ' + SDL + ' for the app to use')
     manifest = json.loads((payload / 'manifest.json').read_text())
+    if manifest.get('platform', '').startswith('macos-'):
+        arch = manifest['platform'].split('-', 1)[1]
+        if arch not in tool('/usr/bin/lipo', '-archs', program).split():
+            sys.exit(f'{program} is not built for {arch}')
     info = {'CFBundleName': 'Def Jam Recompiled', 'CFBundleDisplayName': 'Def Jam Recompiled',
             'CFBundleIdentifier': 'io.github.vyanhursky.defjamrecompiled', 'CFBundleExecutable': PROGRAM,
             'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': manifest['version'],

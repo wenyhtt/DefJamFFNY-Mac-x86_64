@@ -57,7 +57,10 @@ def main():
     sentinels=inventory(data)
     (work/'sentinel-before.json').write_text(json.dumps(sentinels,indent=2))
     base_manifest=json.loads((args.payload/'manifest.json').read_text())
-    metadata=dict(platform='macos-arm64',host=platform.platform(),architecture=platform.machine(),
+    host_platform='macos-'+(platform.machine() if platform.machine() in ('arm64','x86_64') else 'arm64')
+    if base_manifest.get('platform') not in (None,host_platform):
+        parser.error(f'Payload platform {base_manifest.get("platform")} does not match this Mac ({host_platform})')
+    metadata=dict(platform=host_platform,host=platform.platform(),architecture=platform.machine(),
                   synthetic=True,python=sys.version,toolkit_commit=base_manifest['toolkit_commit'],
                   source_commit=base_manifest['source_commit'],
                   base_manifest_sha256=hashlib.sha256((args.payload/'manifest.json').read_bytes()).hexdigest())
@@ -103,7 +106,7 @@ def main():
     for label,package,op in [('selected-update',b,'update'),('selected-downgrade',a,'downgrade')]:
         chosen=argparse.Namespace(install_dir=str(app),data_dir=str(data),dump=None,operation=op,toolchain='auto',
                                  log=str(work/(label+'.log')),status_file=None,cancel_file=None,no_shortcuts=True)
-        code=release_module.run_selected(chosen,'macos-arm64',package,lambda:None)
+        code=release_module.run_selected(chosen,host_platform,package,lambda:None)
         assert code==0
         receipt=json.loads((app/'installed.json').read_text());expected=json.loads((package/'manifest.json').read_text())['version']
         assert receipt['version']==expected

@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 import os
 import re
-import subprocess
-import sys
 import tarfile
 import zipfile
 
@@ -25,15 +23,25 @@ payload = load('macos_payload_module', ROOT / 'scripts/macos_payload.py')
 assets = load('macos_assets_module', ROOT / 'scripts/check-setup-assets.py')
 
 
-def test_every_pin_is_complete_and_checksummed():
-    pins = payload.pins()
+@pytest.mark.parametrize('arch', ('arm64', 'x86_64'))
+def test_every_pin_is_complete_and_checksummed(arch):
+    pins = payload.pins(arch)
     for name in ('python', 'cmake', 'ninja', 'moltenvk'):
         assert pins[name]['url'].startswith('https://github.com/')
         assert re.fullmatch('[0-9a-f]{64}', pins[name]['sha256'])
     assert re.fullmatch('[0-9a-f]{40}', pins['shaderc']['commit'])
     assert pins['wheels'] and all(re.fullmatch('[0-9a-f]{64}', sha) for sha in pins['wheels'].values())
     assert all('macosx' in name or name.endswith('py3-none-any.whl') for name in pins['wheels'])
-    assert all('arm64' in name or name.endswith('py3-none-any.whl') for name in pins['wheels'])
+    if arch == 'arm64':
+        assert all('arm64' in name or name.endswith('py3-none-any.whl') for name in pins['wheels'])
+    else:
+        assert all(any(tag in name for tag in ('x86_64', 'universal2')) or name.endswith('py3-none-any.whl')
+                   for name in pins['wheels'])
+
+
+def test_pins_refuse_unsupported_architecture():
+    with pytest.raises(ValueError, match='Unsupported macOS architecture'):
+        payload.pins('ppc64')
 
 
 @pytest.mark.skipif(not (ROOT / 'tools/xboxrecomp/cmake/xbox_sdl3.cmake').is_file(), reason='requires recursive checkout')
@@ -99,44 +107,11 @@ def test_flatten_links_leaves_only_regular_files(tmp_path):
     assert not (tmp_path / 'lib/dangling').exists() and not (tmp_path / 'lib/dangling').is_symlink()
 
 
-def setup_unpack_commands(archive, destination):
-    """The tool calls Setup.unpack() in setup/macos/Setup/main.swift makes, with its paths filled in."""
-    body = (ROOT / 'setup/macos/Setup/main.swift').read_text(encoding='utf-8').split('func unpack()', 1)[1]
-    body = body.split('func engineProcess', 1)[0]
-    commands = []
-    for tool, arguments in re.findall(r'tool\("([^"]+)", \[([^\]]*)\]\)', body):
-        values = {'archive.path': str(archive), 'payload.path': str(destination)}
-        commands.append([tool] + [values.get(a.strip(), a.strip().strip('"')) for a in arguments.split(',')])
-    return commands
-
-
-def test_setup_unpacks_its_payload_without_the_download_quarantine():
-    commands = setup_unpack_commands('A', 'P')
-    assert commands[0] == ['/usr/bin/ditto', '-x', '-k', '--noqtn', 'A', 'P']
-    assert ['/usr/bin/xattr', '-d', '-r', 'com.apple.quarantine', 'P'] in commands
-
-
-@pytest.mark.skipif(sys.platform != 'darwin', reason='macOS quarantine attributes and ditto')
-def test_a_quarantined_payload_unpacks_to_files_gatekeeper_will_run(tmp_path):
-    archive = tmp_path / 'payload.zip'
-    with zipfile.ZipFile(archive, 'w') as package:
-        info = zipfile.ZipInfo('python/bin/python3')
-        info.external_attr = 0o100755 << 16
-        package.writestr(info, '#!/bin/sh\n')
-    # What a browser stamps on a download; the disk image and everything in it inherit it.
-    subprocess.run(['/usr/bin/xattr', '-w', 'com.apple.quarantine', '0081;6ad6628e;Firefox;', archive], check=True)
-    for command in setup_unpack_commands(archive, tmp_path / 'payload'):
-        subprocess.run(command, check=True)
-    unpacked = tmp_path / 'payload/python/bin/python3'
-    assert unpacked.stat().st_mode & 0o111
-    attributes = subprocess.run(['/usr/bin/xattr', unpacked], capture_output=True, text=True, check=True).stdout
-    assert 'com.apple.quarantine' not in attributes
-
-
-def test_macos_release_assets_are_exactly_the_dmg_checksum_and_provenance():
-    names = ['DefJamSetup-0.6.1-macos-arm64' + ext for ext in ('.dmg', '.sha256', '.provenance.json')]
-    assets.validate_asset_names('0.6.1', names, 'macos-arm64')
+@pytest.mark.parametrize('platform', ('macos-arm64', 'macos-x86_64'))
+def test_macos_release_assets_are_the_app_zip_checksum_and_provenance(platform):
+    names = [assets.releases.APP_ASSETS[platform].format(v='1.3.4')]
+    stem = names[0].rsplit('.', 1)[0]
+    names += [stem + '.sha256', stem + '.provenance.json']
+    assets.validate_asset_names('1.3.4', names, platform, app=True)
     with pytest.raises(ValueError):
-        assets.validate_asset_names('0.6.1', names + ['defjam_recomp'], 'macos-arm64')
-    with pytest.raises(ValueError):
-        assets.validate_asset_names('0.6.1', ['DefJamSetup-0.6.1-macos-arm64.exe'] + names[1:], 'macos-arm64')
+        assets.validate_asset_names('1.3.4', names + ['defjam_recomp'], platform, app=True)

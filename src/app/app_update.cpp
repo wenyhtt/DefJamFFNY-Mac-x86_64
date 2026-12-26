@@ -538,7 +538,7 @@ void pc_app_home_notice()
     ImGui::EndDisabled();
     if (app::payload().empty()) {
         ImGui::SameLine();
-        if (ImGui::SmallButton("Releases")) pcui::open_path("https://github.com/vyanhursky/DefJamFFNY-recomp/releases");
+        if (ImGui::SmallButton("Releases")) pcui::open_path("https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases");
     }
     if (!app::payload().empty() && ImGui::GetContentRegionAvail().x > 700 * ImGui::GetStyle().FontScaleMain) ImGui::SameLine();
     ImGui::TextWrapped("%s", g_check_status.c_str());

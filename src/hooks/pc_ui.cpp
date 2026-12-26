@@ -2390,7 +2390,7 @@ UiResult ui_draw(UiMode mode, float x, float y, float width, float height)
     if (mode == UI_LAUNCHER) pc_app_home_notice();
 #else
     if (mode == UI_LAUNCHER) {
-        if (ImGui::Button("Check for updates")) pcui::open_path("https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest");
+        if (ImGui::Button("Check for updates")) pcui::open_path("https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest");
         ui_target("updates.check");
         ImGui::TextWrapped("Opens the latest release in your browser. Help provides setup and repair.");
         ImGui::Separator();
@@ -2674,7 +2674,7 @@ UiResult ui_draw(UiMode mode, float x, float y, float width, float height)
         if (width > 650 * scale)
             ImGui::SameLine();
         if (ImGui::Button("Download Setup"))
-            pcui::open_path("https://github.com/vyanhursky/DefJamFFNY-recomp/releases/latest");
+            pcui::open_path("https://github.com/wenyhtt/DefJamFFNY-Mac-x86_64/releases/latest");
         ImGui::BeginDisabled(!pcui::setup_ready());
         if (ImGui::Button("Open Setup"))
         {

@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path, PurePosixPath
+import platform
 import re
 import shutil
 import subprocess
@@ -71,6 +72,7 @@ BRANDING_FOR = {
     'windows-x64': ('branding/icon/defjam.ico', 'branding/fan/steam/portrait.png', 'branding/fan/steam/wide.png',
                     'branding/fan/steam/logo.png', 'branding/steam/hero.png', 'branding/steam/icon.png'),
     'macos-arm64': ('branding/icon/window/window-128-macos.rgba',),
+    'macos-x86_64': ('branding/icon/window/window-128-macos.rgba',),
     'linux-x64': ('branding/icon/window/window-128.rgba', 'branding/icon/png/defjam-128.png',
                   'branding/icon/png/defjam-256.png', 'branding/steam/', 'branding/fan/steam/'),
 }
@@ -153,10 +155,11 @@ def stage_imgui_source(args, source):
 def stage_macos(args, staging, source, toolkit):
     """Python, CMake, Ninja, the runtime libraries and the locally-made launcher app."""
     import importlib.util
+    arch = args.platform.split('-', 1)[1]
     spec = importlib.util.spec_from_file_location('macos_payload', ROOT / 'scripts/macos_payload.py')
     macos = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(macos)
-    cache = args.cache / 'macos'
+    cache = args.cache / ('macos' if arch == 'arm64' else 'macos-' + arch)
     cache.mkdir(parents=True, exist_ok=True)
     (staging / 'engine').mkdir()
     for name in ('engine.py', 'releases.py', 'transaction.py', 'save_storage.py'):
@@ -164,12 +167,12 @@ def stage_macos(args, staging, source, toolkit):
     if not (args.launcher / 'Contents/MacOS/DefJamLauncher').is_file():
         raise ValueError('--launcher must be the built Def Jam Recompiled.app')
     shutil.copytree(args.launcher, staging / 'launcher' / args.launcher.name, symlinks=True)
-    provenance = macos.stage_python(staging, cache)
-    tool_provenance, tools = macos.stage_tools(staging, cache)
+    provenance = macos.stage_python(staging, cache, arch)
+    tool_provenance, tools = macos.stage_tools(staging, cache, arch)
     provenance += tool_provenance
     prefix = args.runtime or (cache / 'runtime')
     if not (prefix / 'lib/libMoltenVK.dylib').is_file():
-        provenance_runtime = macos.build_runtime_prefix(cache, prefix, tools)
+        provenance_runtime = macos.build_runtime_prefix(cache, prefix, tools, arch)
         (prefix / 'provenance.json').write_text(json.dumps(provenance_runtime, indent=2), encoding='utf-8')
     provenance += json.loads((prefix / 'provenance.json').read_text(encoding='utf-8')) if (prefix / 'provenance.json').is_file() else []
     shutil.copytree(prefix, staging / 'deps', ignore=shutil.ignore_patterns('provenance.json', 'licenses'))
@@ -243,9 +246,10 @@ def stage_windows(args, staging, source, toolkit):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--platform', choices=['windows-x64', 'macos-arm64', 'linux-x64'],
+    parser.add_argument('--platform', choices=['windows-x64', 'macos-arm64', 'macos-x86_64', 'linux-x64'],
                         default='windows-x64' if sys.platform == 'win32'
-                        else 'macos-arm64' if sys.platform == 'darwin' else 'linux-x64')
+                        else ('macos-x86_64' if platform.machine() == 'x86_64' else 'macos-arm64')
+                        if sys.platform == 'darwin' else 'linux-x64')
     parser.add_argument('--launcher', type=Path,
                         help='built DefJamLauncher.exe (Windows) or Def Jam Recompiled.app (macOS); '
                              'Linux uses the script template in setup/linux')
@@ -278,7 +282,8 @@ def main(argv=None):
         # Source archives contain no Git metadata and never receive the user's bytes.
         (source / 'src/recomp/gen').mkdir(parents=True, exist_ok=True)
         (source / 'src/recomp/gen/.gitkeep').touch()
-        stage = {'macos-arm64': stage_macos, 'linux-x64': stage_linux}.get(args.platform, stage_windows)
+        stage = {('macos-arm64'): stage_macos, ('macos-x86_64'): stage_macos,
+                 'linux-x64': stage_linux}.get(args.platform, stage_windows)
         provenance = stage(args, staging, source, toolkit)
         (staging / 'dependencies.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8')
         inventory = {p.relative_to(staging).as_posix(): digest(p) for p in sorted(staging.rglob('*')) if p.is_file()}

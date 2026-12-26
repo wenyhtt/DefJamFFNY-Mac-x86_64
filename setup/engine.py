@@ -30,9 +30,29 @@ import urllib.request
 IS_WINDOWS = os.name == 'nt'
 IS_MACOS = sys.platform == 'darwin'
 IS_LINUX = sys.platform.startswith('linux')
+MACOS_ARCHITECTURES = ('arm64', 'x86_64')
+
+
+def macos_arch():
+    """The architecture this Mac build targets: Apple Silicon arm64 or Intel x86_64."""
+    arch = platform.machine()
+    if arch not in MACOS_ARCHITECTURES:
+        raise SetupError('This setup supports Apple Silicon (arm64) and Intel (x86_64) Macs only', 3)
+    return arch
+
+
+def host_platform():
+    if IS_WINDOWS:
+        return 'windows-x64'
+    if IS_MACOS:
+        arch = platform.machine()
+        return 'macos-' + (arch if arch in MACOS_ARCHITECTURES else 'arm64')
+    return 'linux-x64'
+
+
 # The payload manifest names the platform it was built for; a payload for
 # another one is refused before anything in it runs.
-HOST_PLATFORM = 'windows-x64' if IS_WINDOWS else 'macos-arm64' if IS_MACOS else 'linux-x64'
+HOST_PLATFORM = host_platform()
 # Windows: the longest version folder (<install>\\versions\\<name>) a build works in. cl, rc and the linker
 # stop at 260 characters whatever LongPathsEnabled says: measured with CMake 3.20/Ninja 1.10 and
 # CMake 3.31/Ninja 1.12, SDL3's longest object builds at 134 and fails at 136. The longest file in the
@@ -720,8 +740,7 @@ class Engine:
         self.event('Checking the Xcode Command Line Tools, CMake and Ninja')
         if not IS_MACOS:
             raise SetupError('Setup for this operating system is not available yet', 3)
-        if platform.machine() != 'arm64':
-            raise SetupError('This setup supports Apple Silicon Macs only', 3)
+        arch = macos_arch()
         advice = ('Install the Xcode Command Line Tools (instructions: ' + APPLE_COMMAND_LINE_TOOLS_URL
                   + '), then run setup again.')
         selected = subprocess.run(['/usr/bin/xcode-select', '-p'], capture_output=True, text=True)
@@ -736,7 +755,7 @@ class Engine:
             probe = self.version_root / 'toolchain-check'
             probe.mkdir(parents=True, exist_ok=True)
             (probe / 'check.c').write_text('int main(void) { return 0; }\n', encoding='utf-8')
-            self.run(['/usr/bin/xcrun', '--sdk', 'macosx', 'clang', '-arch', 'arm64',
+            self.run(['/usr/bin/xcrun', '--sdk', 'macosx', 'clang', '-arch', arch,
                       '-o', probe / 'check', probe / 'check.c'])
         except SetupError as ex:
             if ex.code == 6:
@@ -1099,7 +1118,7 @@ class Engine:
                     overrides = [self.imgui_override(),
                                  f'-DCMAKE_PREFIX_PATH={prefix}', f'-DVulkan_LIBRARY={prefix}/lib/libMoltenVK.dylib',
                                  f'-DVulkan_INCLUDE_DIR={prefix}/include', '-DCMAKE_FIND_USE_CMAKE_SYSTEM_PATH=OFF',
-                                 '-DCMAKE_OSX_ARCHITECTURES=arm64']
+                                 f'-DCMAKE_OSX_ARCHITECTURES={macos_arch()}']
                 overrides.extend([
                     f'-DDEFJAM_REPORT_SOURCE={self.manifest["source_commit"]}',
                     f'-DDEFJAM_REPORT_TOOLKIT={self.manifest["toolkit_commit"]}',
@@ -1135,7 +1154,7 @@ class Engine:
     def make_launcher_bundle(self, destination, root):
         """A tiny local app: it takes the play lock, sets the data folder and execs the
         game, so the game runs as this app. Made here, never downloaded, so Gatekeeper has
-        nothing to say about it; the ad-hoc signature is what Apple Silicon needs to run it."""
+        nothing to say about it; the ad-hoc signature is what macOS needs to run it."""
         destination = Path(destination)
         pending = destination.with_name(destination.name + '.new')
         shutil.rmtree(pending, ignore_errors=True)
