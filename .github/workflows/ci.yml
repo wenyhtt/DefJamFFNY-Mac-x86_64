@@ -381,7 +381,7 @@ jobs:
   ci-result:
     name: CI result
     if: always()
-    needs: [changes, windows-setup, macos-setup, linux-setup, hygiene, python-tools, runtime-windows, runtime-posix, native-fixtures]
+    needs: [changes, windows-setup, macos-app, linux-setup, hygiene, python-tools, runtime-windows, runtime-posix, native-fixtures]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -391,4 +391,4 @@ jobs:
         run: >-
           python3 scripts/ci-digest.py summary
           --always changes,hygiene,python-tools
-          --heavy windows-setup,macos-setup,linux-setup,runtime-windows,runtime-posix,native-fixtures
+          --heavy windows-setup,macos-app,linux-setup,runtime-windows,runtime-posix,native-fixtures
